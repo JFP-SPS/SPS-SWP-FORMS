@@ -1,0 +1,787 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Safe Work Procedure – Scott Pump Service Ltd</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap');
+  :root {
+    --navy:      #1A3A6B;
+    --navy-dark: #122A52;
+    --blue:      #0099D6;
+    --blue-light:#E0F4FB;
+    --blue-mid:  #4DB8E8;
+    --gray-50:   #F7F9FC;
+    --gray-100:  #EDF2F7;
+    --gray-200:  #D6E0EC;
+    --gray-400:  #8FA3BC;
+    --gray-600:  #4A6080;
+    --gray-900:  #1A2B3C;
+    --white:     #FFFFFF;
+    --border:    1px solid #C8D8E8;
+    --radius:    4px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'IBM Plex Sans', sans-serif; font-size: 13px; color: var(--gray-900); background: var(--gray-50); line-height: 1.5; }
+  .page { max-width: 960px; margin: 0 auto; background: var(--white); border-left: 1px solid var(--gray-200); border-right: 1px solid var(--gray-200); }
+
+  /* Header */
+  .header { display: grid; grid-template-columns: auto 1fr auto; align-items: stretch; border-bottom: 3px solid var(--blue); }
+  .header-logo { padding: 10px 20px; display: flex; align-items: center; justify-content: center; border-right: var(--border); min-width: 200px; }
+  .header-logo img { height: 100%; max-height: 190px; width: auto; display: block; object-fit: contain; }
+  .header-left { padding: 16px 22px; display: flex; flex-direction: column; justify-content: center; }
+  .header-left .doc-label { font-size: 10px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--blue); font-weight: 600; margin-bottom: 4px; }
+  .header-left h1 { font-size: 15px; font-weight: 600; color: var(--navy); line-height: 1.2; }
+  .header-left h1 span { font-weight: 400; color: var(--gray-600); }
+  .header-meta { display: grid; grid-template-columns: 1fr 1fr; border-left: var(--border); }
+  .meta-cell { padding: 10px 16px; border-bottom: var(--border); min-width: 140px; }
+  .meta-cell:nth-child(odd) { border-right: var(--border); }
+  .meta-cell label { display: block; font-size: 9px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--blue); font-weight: 600; margin-bottom: 3px; }
+  .meta-cell input { width: 100%; border: none; outline: none; font-family: 'IBM Plex Sans', sans-serif; font-size: 12px; color: var(--gray-900); background: transparent; padding: 0; }
+  .meta-cell input::placeholder { color: var(--gray-400); }
+
+  /* Status badge */
+  .status-row { display: flex; align-items: center; gap: 8px; padding: 7px 24px; background: var(--gray-100); border-bottom: var(--border); font-size: 11px; color: var(--gray-600); }
+  .status-badge { display: inline-flex; align-items: center; gap: 5px; padding: 3px 10px; border-radius: 10px; font-size: 10px; font-weight: 600; letter-spacing: 0.06em; }
+  .status-badge.draft    { background: #FEF8E0; color: #7A6010; }
+  .status-badge.active   { background: #EAF5E9; color: #2A6B28; }
+  .status-badge.review   { background: #E0F4FB; color: #0A5A80; }
+  .status-badge.archived { background: #F0F0F0; color: #606060; }
+  .status-select { border: var(--border); border-radius: var(--radius); font-family: 'IBM Plex Sans', sans-serif; font-size: 11px; color: var(--gray-900); padding: 2px 6px; background: white; outline: none; cursor: pointer; }
+
+  /* Sections */
+  .section { border-bottom: var(--border); }
+  .section-header { display: flex; align-items: center; gap: 10px; padding: 10px 24px; background: var(--gray-100); border-bottom: var(--border); }
+  .section-num { width: 22px; height: 22px; border-radius: 50%; background: var(--navy); color: white; font-size: 11px; font-weight: 600; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+  .section-title { font-size: 11px; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: var(--navy); }
+  .section-hint { font-size: 10px; color: var(--gray-400); margin-left: auto; font-style: italic; }
+  .section-body { padding: 16px 24px; }
+
+  /* Fields */
+  .field-row { display: grid; gap: 12px; margin-bottom: 12px; }
+  .field-row.cols-2 { grid-template-columns: 1fr 1fr; }
+  .field-row.cols-3 { grid-template-columns: 1fr 1fr 1fr; }
+  .field-row.cols-4 { grid-template-columns: 1fr 1fr 1fr 1fr; }
+  .field { display: flex; flex-direction: column; gap: 4px; }
+  .field label { font-size: 10px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--gray-600); font-weight: 600; }
+  .field input, .field select, .field textarea { font-family: 'IBM Plex Sans', sans-serif; font-size: 13px; color: var(--gray-900); background: var(--white); border: var(--border); border-radius: var(--radius); padding: 7px 10px; outline: none; transition: border-color 0.15s; width: 100%; }
+  .field input:focus, .field select:focus, .field textarea:focus { border-color: var(--blue-mid); box-shadow: 0 0 0 3px rgba(0,153,214,0.12); }
+  .field input::placeholder, .field textarea::placeholder { color: var(--gray-400); font-style: italic; }
+  .field textarea { resize: vertical; min-height: 72px; line-height: 1.6; }
+
+  /* PPE */
+  .ppe-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+  .ppe-item { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 10px 8px 8px; border: var(--border); border-radius: var(--radius); cursor: pointer; background: var(--white); transition: all 0.12s; text-align: center; position: relative; }
+  .ppe-item:hover { border-color: var(--blue-mid); background: var(--blue-light); }
+  .ppe-item input[type="checkbox"] { position: absolute; top: 6px; left: 8px; width: 13px; height: 13px; accent-color: var(--navy); cursor: pointer; }
+  .ppe-picto { width: 36px; height: 36px; display: flex; align-items: center; justify-content: center; }
+  .ppe-picto svg { width: 36px; height: 36px; }
+  .ppe-label { font-size: 11px; color: var(--gray-600); line-height: 1.3; font-weight: 500; }
+  .ppe-item.checked { background: var(--blue-light); border-color: var(--blue); }
+  .ppe-item.checked .ppe-label { color: var(--navy); font-weight: 600; }
+
+  /* Hazard table */
+  .hazard-table-wrap { overflow-x: auto; }
+  table.hazard-table { width: 100%; border-collapse: collapse; font-size: 12px; table-layout: fixed; }
+  table.hazard-table th { background: var(--navy); color: white; padding: 8px 10px; text-align: left; font-size: 10px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; }
+  table.hazard-table td { border: var(--border); padding: 0; vertical-align: top; }
+  table.hazard-table td input, table.hazard-table td textarea, table.hazard-table td select { width: 100%; border: none; outline: none; background: transparent; font-family: 'IBM Plex Sans', sans-serif; font-size: 12px; color: var(--gray-900); padding: 7px 9px; resize: none; min-height: 40px; line-height: 1.5; overflow: hidden; field-sizing: content; }
+  table.hazard-table td input { min-height: auto; height: 100%; padding: 8px 9px; }
+  table.hazard-table td select { min-height: auto; height: 100%; padding: 8px 9px; cursor: pointer; }
+  table.hazard-table tr:nth-child(even) td { background: var(--gray-50); }
+  table.hazard-table tr:hover td { background: var(--blue-light); }
+  td.risk-low  { background: #EAF5E9 !important; }
+  td.risk-med  { background: #FEF8E0 !important; }
+  td.risk-high { background: #FEECE8 !important; }
+  td.risk-crit { background: #FCE8E8 !important; }
+
+  /* Revision history table — plain read-only feel */
+  table.rev-table { width: 100%; border-collapse: collapse; font-size: 12px; }
+  table.rev-table th { background: var(--gray-100); color: var(--navy); padding: 7px 10px; text-align: left; font-size: 10px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; border: var(--border); }
+  table.rev-table td { border: var(--border); padding: 0; vertical-align: top; }
+  table.rev-table td input { width: 100%; border: none; outline: none; background: transparent; font-family: 'IBM Plex Sans', sans-serif; font-size: 12px; color: var(--gray-900); padding: 7px 9px; }
+  table.rev-table tr:nth-child(even) td { background: var(--gray-50); }
+
+  /* Delete confirmation */
+  .del-btn { background: none; border: none; cursor: pointer; padding: 4px; display: flex; align-items: center; justify-content: center; color: var(--gray-400); border-radius: 3px; transition: all 0.12s; font-size: 15px; width: 100%; }
+  .del-btn:hover { color: var(--blue); }
+  .del-confirm { display: none; flex-direction: column; align-items: center; gap: 4px; padding: 6px 4px; }
+  .del-confirm span { font-size: 10px; color: var(--gray-600); text-align: center; line-height: 1.3; }
+  .del-confirm-btns { display: flex; gap: 4px; }
+  .del-yes { font-size: 10px; font-weight: 600; color: white; background: #C0392B; border: none; border-radius: 3px; padding: 3px 8px; cursor: pointer; }
+  .del-no  { font-size: 10px; font-weight: 600; color: var(--gray-600); background: var(--gray-100); border: var(--border); border-radius: 3px; padding: 3px 8px; cursor: pointer; }
+
+  /* Add row */
+  .add-row-btn { margin-top: 10px; display: inline-flex; align-items: center; gap: 6px; font-family: 'IBM Plex Sans', sans-serif; font-size: 12px; font-weight: 500; color: var(--navy); background: var(--blue-light); border: 1px solid var(--blue-mid); border-radius: var(--radius); padding: 6px 14px; cursor: pointer; transition: all 0.12s; }
+  .add-row-btn:hover { background: var(--navy); color: white; border-color: var(--navy); }
+
+  /* Training */
+  .training-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .training-item { display: flex; align-items: flex-start; gap: 8px; padding: 10px; border: var(--border); border-radius: var(--radius); background: var(--white); cursor: pointer; transition: all 0.12s; }
+  .training-item:hover { border-color: var(--blue-mid); }
+  .training-item.checked { background: var(--blue-light); border-color: var(--blue); }
+  .training-item input[type="checkbox"] { width: 14px; height: 14px; accent-color: var(--navy); flex-shrink: 0; margin-top: 1px; cursor: pointer; }
+  .training-item .ti-label { font-size: 12px; font-weight: 500; color: var(--gray-900); }
+
+  /* Signatures */
+  .sig-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+  .sig-block { border: var(--border); border-radius: var(--radius); overflow: hidden; }
+  .sig-block-header { background: var(--navy); padding: 7px 12px; font-size: 10px; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: white; }
+  .sig-block-body { padding: 10px 12px; }
+  .sig-block-body .field { margin-bottom: 8px; }
+  .sig-block-body .field:last-child { margin-bottom: 0; }
+
+  /* Training register */
+  .info-box { background: var(--blue-light); border: 1px solid var(--blue-mid); border-radius: var(--radius); padding: 10px 14px; font-size: 11px; color: var(--navy); margin-bottom: 12px; line-height: 1.6; }
+
+  /* Toolbar */
+  .toolbar { padding: 12px 24px; background: var(--navy-dark); display: flex; align-items: center; gap: 12px; }
+  .toolbar-title { font-size: 11px; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; color: var(--blue-mid); }
+  .risk-legend { display: flex; gap: 10px; margin-left: 12px; }
+  .risk-legend span { font-size: 10px; padding: 2px 8px; border-radius: 10px; font-weight: 600; }
+  .print-btn { display: inline-flex; align-items: center; gap: 8px; font-family: 'IBM Plex Sans', sans-serif; font-size: 13px; font-weight: 500; color: var(--white); background: var(--blue); border: none; border-radius: var(--radius); padding: 9px 20px; cursor: pointer; margin-left: auto; }
+  .print-btn:hover { background: var(--navy); }
+
+  /* Footer */
+  .doc-footer { padding: 12px 24px; background: var(--navy); border-top: 3px solid var(--blue); display: flex; justify-content: space-between; align-items: center; font-size: 10px; color: var(--blue-mid); letter-spacing: 0.06em; font-family: 'IBM Plex Mono', monospace; }
+
+  @media print {
+    body { background: white; }
+    .toolbar { display: none; }
+    .page { border: none; }
+    .del-btn, .del-confirm, .add-row-btn { display: none !important; }
+    .field input, .field select, .field textarea, table.hazard-table td input, table.hazard-table td textarea, table.hazard-table td select, table.rev-table td input { border: none; }
+    .ppe-item { break-inside: avoid; }
+    .section { break-inside: avoid; }
+  }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <!-- Toolbar -->
+  <div class="toolbar">
+    <span class="toolbar-title">SPS — Safe Work Procedure</span>
+    <div style="display:flex; align-items:center; gap:10px; margin-left:16px;">
+      <span style="font-size:10px;color:var(--gray-400);letter-spacing:0.08em;text-transform:uppercase;">Task Risk Level</span>
+      <div id="risk-indicator" style="display:flex; align-items:center; gap:6px;">
+        <span id="risk-pill" style="padding:3px 14px; border-radius:10px; font-size:11px; font-weight:600; background:#EDF2F7; color:var(--gray-400);">— No steps yet</span>
+        <span id="risk-breakdown" style="font-size:10px; color:var(--gray-400);"></span>
+      </div>
+    </div>
+    <div style="display:flex;gap:6px;margin-left:12px;align-items:center;">
+      <span style="font-size:10px;color:var(--gray-400);">Key:</span>
+      <span style="background:#EAF5E9;color:#2A6B28;font-size:10px;padding:2px 8px;border-radius:10px;font-weight:600;">Low</span>
+      <span style="background:#FEF8E0;color:#7A6010;font-size:10px;padding:2px 8px;border-radius:10px;font-weight:600;">Medium</span>
+      <span style="background:#FEECE8;color:#8B3A1C;font-size:10px;padding:2px 8px;border-radius:10px;font-weight:600;">High</span>
+      <span style="background:#FCE8E8;color:#7A1C1C;font-size:10px;padding:2px 8px;border-radius:10px;font-weight:600;">Critical</span>
+    </div>
+    <button class="print-btn" onclick="window.print()">&#128438; Print / Save PDF</button>
+  </div>
+
+  <!-- Header -->
+  <div class="header">
+    <div class="header-logo">
+      <img src="data:image/jpeg;base64,/9j/4AAQSkZJRgABAQEAYABgAAD/2wBDAAMCAgMCAgMDAwMEAwMEBQgFBQQEBQoHBwYIDAoMDAsKCwsNDhIQDQ4RDgsLEBYQERMUFRUVDA8XGBYUGBIUFRT/2wBDAQMEBAUEBQkFBQkUDQsNFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBT/wAARCAEYAVoDASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwD9U6KKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKAEPSk7UppDmkwFHApa5vxF8QPDvhLVNJ03V9ZtLHUNVuEtbG0lkHnXEjHChE6nnqcYHciukqrNJNolNNtJ7BRRRSKCiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAQ9DSVma94o0fwtZtd6zqtlpNsvWa9uEhQfixFeEePP2+vgz4G8xF8SnxDdp/wAsNEhacE/9dDiP/wAeropYetXdqUW/RHPVr0qKvUkl6n0USfWhm2qSTtAHJNfnF8Qv+Cq2qXPmweCfB8FivIW81qUzN9fKTAH/AH2a+W/iT+1F8Ufiv5sfiHxffPZydbGzb7NbkehSPAYf72TXvYfh/F1X+8tFfe/wPErZ7hqf8O8n9yP1Z+Kn7X3wr+ESTR6v4nt73Uo+P7M0v/SZ8+hC8J/wMivin4x/8FOvFvigT2HgLS4/Cli2VF/dbbi8YdMgfcQ/99fWvif6kk+ppcj0xX1GFyHCYf3p++/Pb7v87nzeJzrE1/dh7q8v8/8AI9n/AGePEureLv2p/h5qmt6nd6tqM+vWrS3V5M0sjHzB1Zsmv2wr8PP2Vv8Ak5H4bf8AYdtf/Rgr9w68DiNKNamktLHu8PtulNt63/QKKKK+QPqgooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiorh5I4HaKMSyhSVQttDHsM9vrQA/Oe1OridV1zx9ED/AGb4R0W79PtXiCSDP/fNq9cVrOsftBT7v7K8LfD+y9PteuXdxj/vm2Sto0ZPqvvX+ZhKtGPRv5P/ACPajSA+9fLetWP7Xup7ha6h8M9IB6G1F05H/fxG/lXn+vfBr9srxDuFx8UdAt0P8NjP9mx9DHaKf1rthg4y1lWgvm/0Rxzxkl8NGb+X/BPuQnCnJrnvEHxD8K+ElZtc8S6To4HU397HDj/vphX5769+wz+0t4p3DWPiLZ6ordVu/EN7Iv5GLA/AVyTf8Evfi67Mx1XwqxJySb+4PP8A34ruhl+D+3il8l/wTinj8X9jDP5s+4/E37b/AME/C4YT+PLG9kXommRy3eT7GNWH615F4p/4Kk/DrTNyaJ4f17W5B0eRI7aJvxLFv/Ha+ef+HXXxc/6CfhT/AMD5/wD4xSf8Ou/i5/0FPCn/AIHz/wDxivTp4LJoazrX+f8Akv1PPnjM2l8NK3y/zf6HR+Lf+CqnjK/Ei+HPCGkaOp4V76aS7ce/HljNeIeMf23PjR413pc+NbrToG/5Y6TGloB9GQB/zavTP+HXXxd/6CfhT/wPn/8AjFH/AA66+Ln/AEE/Cn/gfP8A/GK9SlPJaPw8v5/nc8ypHN6vxKX5fkfKGs6/qfiK6a61XULvU7pjkz3k7SufqzEms+vr8/8ABLr4uf8AQT8Kf+B8/wD8Yo/4ddfF3/oJ+FP/AAPn/wDjFems1wKVlVR57y3GvV02fIFFfX//AA66+Lv/AEE/Cn/gfP8A/GKP+HXXxd/6CfhT/wAD5/8A4xVf2tgv+fqF/ZmM/wCfbPkCivr/AP4ddfF3/oJ+FP8AwPn/APjFH/Drv4uD/mJ+FP8AwPn/APjFH9rYH/n6hf2ZjP8An2zxT9lX/k5H4bf9h21/9GCv3Er83Pgl/wAE7vib8Ovi74Q8T6pqHhuTT9J1OC8uEtryZ5GRGydoMIGfqa/SOvic9xNHE1YSoy5kkfZZJh6uHpTVWNrsKKKK+YPowooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKAEPSk7UpprOERmY4UDJJoEyG7u4LC2luLmZLe3iUvJLKwVUUDJJJ4AHrXz944/b6+Cfga6ktZfFy6zdxkhotGt3uVz7SKPLP4NX5/ftsftfav8c/GV/wCH9Dv5LTwBpszQQQQPtGoMpwZ5MfeUkZRTwBg9Saxf2Jv2Ybf9pb4hX0GsXM1r4Y0SFLjUDbHEkzOSI4VP8O7a5Lc8IR1OR9TRyinTofWMZJpWvZf1+B87UzOc63scNFN7XZ9z2/8AwVD+DM02xk8RQqT/AKx9PUr9eJCf0r0XwZ+3D8E/HEyQ2fjuysbl+BDq0cln+G6RQv8A49Vix/Yq+CGn6Ytknw60iaILt8ydXklPuZGYtn8a+c/2jP8AgmNoN9ol5rXwrafS9WhUy/2FczGW3ucclY3Y7kc9skr2+XrXFCGWVpcl5xv1dmjqlLH0o8zUZW7XufeVjqFtqdpFdWdxFd2sq7o54JA6OPUEZBryHUv2yPgxo2pXVhe/EHS7e9tZWgmhYSZR1OGU/J2IxX5/f8E2PFuv+HP2kY/Cdzf31rp91aXcdxpMkrrEJ413ZMZOAy7CM4z1r6K/aP8A+CePw7uPBPjbxfok2qab4jht7vWAz3PmwyyKGmZGQjgNgjgjGR9Kc8Dh8NiPYYibs0rNJde//AFHGVq9D21GKur3T8j27/htr4Hc/wDFx9K/75l/+IpR+218Dv8Aoo2lflL/APEV+IB59K7X4MfC2++NHxO0DwZptxHaXOqzGP7TKuVhRVLu5HfCqxx3IFe5LIcLTi5yqSsvT/I8iOc4ibUYxWvr/mfsWP22PgcxwPiPpOT7Sf8AxFbuh/tQ/CPxFKkVh8RvDksjYCpJqEcTE+gDkV8p3v8AwSS8NNpe208f6pFqIXmWaxjeEt/uAggf8Cr4x/aF/Zb8Yfs4eIIbTX44rvS7sn7Fq9mCYJ8dV55RwOSp+oyK86hl+X4qXJQrPm81/wABHfWxuNw0eetTVv682fuJZ3tvqFvHcWs8dzbyDKSwuGVh6gjg1Oetfg58I/jl48+CerxX3hPxBdWEYYNLYu5e1nHpJEflOemeo7EV+v37Ln7RmmftH/DxdZhhWw1qyYQapp4bcIZcZDKe6MMkH2I5xmuHHZVVwS5/ij3/AMzpwWaUsXLk2kexTSpDE0kjKiICzOxwFA6k+1eDePP25fgx8PruWzu/GEOp3sZIa30eJ7sgjtvQbM+26vir9uv9rHVviT4v1LwJ4av5LPwfpcrW101u5X+0Z1OHLEdYwQQF6EjJzkY8n/ZN/ZzH7Q3xRTRLu6ksdFsrdr7ULiHHmeUGChEzkBmLAZPQZODiu/D5PBUHicXKytey3/ryPOr5zKVf6vhYpu9rvufeKf8ABTr4OyzbfL8RImf9Y2nrt/STP6V33hD9uX4K+MpI4YPGlvp1w/SLVYZLUD/gbqE/8eq3ov7F/wAFdE0tLKPwBpl2qphprwPNM3uXZic/QivGfjn/AME2fCXiHSrrUPhyX8Oa0il006aZpLO4PXbliWjJ7HJHt6cUI5XUlyXnG/V2t8zsnLM6UOdKMvJXv8j7J0vV7LW7KK8068t7+zlG6O4tpVkjceoYEg1er8mf2JdR8R/Dv9qTQPDN3cX+l28tzdWOpaU8rLG0iwSgB0zgkOqkHHUcGv1mrlx+C+o1VDm5k1dM6cuxyx9Jz5eVp2aCiiivNPVCiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAQ9K8+/aB1K60f4E/ES+smKXlt4d1CWFl6q4t3II/KvQqz9d0a18RaLqGlXyebZX1vJazp/eR1KsPyJrSnJQnGT6MiacotI/nf6D8e9fVn/AAT7/aS0T4B/ELV7DxO5tPD/AIlihhl1DGRazRM/ls467MSSAkdMg9M1458dfgXr/wACPiJqPhjWoHCRyM9le7cR3kGfklQ9ORgEdjkVwC2ZJ5r9WqUqeNocrd4yW5+awqywdbm+1Fn9DOm6ja6vY297Y3UN7Z3CCSG4gcOkikZDKw4IPtVoivxC+Bn7T/xE+AM6R+HNYaXSC26TRtQBmtX9cKTlCfVCPfNfoV8EP+CingP4jm20/wAVI3gnWnwu66ffZSN/szYG3/gYA9zXwWLybEYbWC5o+X+R9fhc4w2ItGT5Zef+Z0Nl+xrZ6R+1f/wubTdeFnHJJJLNoi2fyvJJbtE7CTfxuZt5+Xrn1r2D40rn4N+PB/1Ab/8A9J5K662uobyCOe3kSeGRQySRtuVlPQgjqK5X4xjd8IfHI9dDvh/5LvXmqtUrVYc7vay+R6bpwpU5uC3uz8DFsjnpX0X+wDa+X+1b4JbHQ3P/AKSy14olkOOK+g/2EbXy/wBqLwY2MYNz/wCk0lfqOMT+rVPRn5bhMTfFU15o/YA9K8T/AGyfAtj4+/Zy8Z2t3Ery2Fk+pW0hHMcsI3gg9sgMv0Y17Z614B+278RLPwL8AdftJJlXUddjOl2kOfmffxIceipu59SPWvy/BqcsRTUN7r8z9Px04U8NUlU2SZ+PCWWP4a+o/wBgHxffeEfiX4msbR226l4dvCIuxmhTzI2+ow4/4Ea+e0sevAx719af8E6PAEuu/F3U9daItp+labJG7kcGSb5VX8V8w/hX6dmShDCVHPa36n5LlladTG04092/0Pjs27yyNK5Z5GO5mbksT1Jr6C/Yu+NWn/Af4qyXutKw0PVbY2N3PGu4wfMrJLjqQCMHHOCTzjFY/wC0b8ENQ+BnxF1DSrq2kGjXErzaXebT5c0BOVAPTcoIDDsRnoRXlZnVegAIrdwo47DWbvGSOL2+IwGKva04vqfujomuWHiPS7bUtLu4L+wuVDw3NvIHR1PQgirxGT1wa/GD4U/tGeNfgrfeb4Z1l4rRm3S6bcDzbWX1yh6H3XB96+4/g1/wUX8GeMzb6f4ztj4Q1RsJ9rLGSxc+u/70f/Ahgd2r8/xmR4nDe9T9+Plv9x+l4DiDDYtKNX3Jee3yf+Z3vin9lC01z9o3SPitZaz/AGbPayQzXOnrahhcSIChbfuGNybR0P3c96+gqpadqFrqtnb3ljcxXdpOoeKeBw8cinoVYcEe4q7Xi1K9Ssoqo78qsvQ+go4elRcpU1bmd35sKKKKwOoKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigBDScHtSmobi4itIXmmkSGJBlndtqqPUmkI4n4vfBbwl8cPC8mh+K9MW9t+WguFO2e1fH3436qf0PQgjivza+On/AAT18cfC6S51Lw0jeMvDqktvtI/9MhX/AG4Ry2P7yZ9SFr9V7HUbTU4fNs7qG7hzjzIXDrn0yKseor1MHmNfBO0Hddnt/wAA8rGZdh8dG89H3R+Ah01oZGjdGR1OGVhgg9wR61LHZZxla/ZL40/soeAPjZDPc6npg0zXWB26zpwEc+7tvHSQf7wJ9CK/NX49/s+6/wDs/eJE0/WAt5p1zlrDVIVIiuVHUY/hcZGV56jBIOT9/l+a0Mc1Be7Ps/0fX8z81zTK8Vl/vv3od1+q6fkbn7NH7V3ij4C6pb2U882s+DncC40mV93kqerwE/cYddv3T6A8j9L/ABr4l03xn8BvEmtaTcpeabqHh67nt5k6MjW74+h7EHkHivxia4VegFffn7G/i251r9kT4m6ZPI0kekQ6gsBJztjktS+0f8D3n8a83OcBSXLioKz5lfz8z0MhzKtPnwlR3i4u3lp+R8AraBeuK9B+BfxKh+DPxQ0bxdJYNqi6eZc2qyiMyb42T72DjG7PTtXmr3uO9eyfsb6Ppfi79o3wppOsafa6rps5uPMs72FZYnxBIRlWBBwQDz3FfTYqUFQnKaurO58tg6daeJh7OVpXVn2PoPxF/wAFO9VuLZ49E8E2djOR8s19fNOoP+4qJ/6FXyj8T/jJ4n+L/iI6x4o1F7+6A2xRqAsUCn+GNBwB69z3Jr9cv+Ge/heCD/wrrwtn/sD2/wD8RW1o3ww8H+HJFk0rwroumyL0e00+KIj6FVFfCYfNsHhHzUMPZ973/O5+g4jJMfjVy4nE3Xa2n3Kx+Sfwq/Zv+Ifxjv4I9E0C5h06Qjfq19G0Fqi/3t7D5vomT7V+pfwG+CmkfAjwDb+HdNJubhj597fOuHuZiOWx2A6AdgO/JPo+MAYGKbNKkMTyyOscaAszMcBQOpJrzsfm1bHpQl7sey/U9bLclw+WvnjrPu/0XQ5j4jfDPw58V/DM+g+JtMi1PT5RlQ4w8T44dGHKsPUH9Divzn+Pf/BPjxl4Aa51XwSZfGGgrl/syKPt8C+hQf63tynP+yK/TXTtXsdYjaWwvbe9iU7We3lVwD6Eg1c6A1hg8xxGBf7t6dnsdeNyzDZgr1Fr3W5+AV681jdS29zFJb3ETFJIpVKsrDqCDyD9apvfYPBr9rPjd+yx8Pfj3ZSnxFo6QauV2x61YYivI/TL4w4H91ww9AOtflT+1J+yn4o/Zm12EX0g1fw1fOy2GtQoVVyOfLkXJ8uQAE4yQQOCcED7rA5xRxrUH7su3f0Z8TisjqYT3l70e/8Ami3+zx+1x4u/Z81yL7FcSap4ZkkzeaHPITG4zy0ROfLf3HB7g1+wfw2+IWi/FbwTpHirw9dfa9K1KESxMeGU5IZGHZlYFSOxBr+fkyN/eJr9Mv8Agkt4vu9Q8F+PfDc0jPaaZe217ACc7TOkiuB7ZgB+pPrXmZ5gqcqTxMV7y38z2MmxE6dRYeTvF7eR99Dg06kFLXwp9qFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAVyXxV0MeJ/hj4s0nbuN9pV1bqPUtEwH6musNMdRIjKRwRiqhLkmpdjOpD2kHDuj8q/2Qf2rx8B9cn0nXBLceENTkDziMbns5cAeco7gjAYDnABHIwf0/wDDHirR/GWi22r6FqVtqumXK7orm1kDow+o6EdweR3r89vib/wTM8WWd5dXfgzxBp+sWrOzpZXwNrKgzwoYblbHvtryrQvhT+0t+z9qklz4e0LxHpjE5k/srbd28uO7RoXVvxGa+zxlDBZl++oVVGb3T0v9+v3XPhsvrY7Kl7CvScqa2a1t92jXkfrpnIr5I/4KWazpFl8CbGyvHjOq3OrQtYxEjeNqt5jjvgKcE+rj1FeBr+2H+1NBafYn8EXcl1jaLh/C9x5mfXAAXP8AwHFeZ6j8CP2jv2k/FI1XxBoGrz3Ug2C810LZQwJnoiNjavXhF/CuXBZa8LWjWr1YxUddz0cbmCxdCVChTk3LTVHgTXmSDmv02/Zq+GF58Lv2KPGd5rETWd/rul6hqjwyjDRQm1KxBgemVXd/wOq/7On/AATk0L4d6haeIPHt7D4p1uAiSHT4UIsYHHQkNzKR7gL7HANeUfG/w9+2J8R7jxJ4eOl3s/g+5u54oILWSwtxNa+YdisyuHIK4yCeeh716WLx1PMJKjRqJRi0227X9DzMDl08ui61WDcmmkkr282fDT34A65r3n9gy/U/tWeCVLBd7XKjPc/Zpaxm/YT+PZ/5p9dDv/x/Wn/x2r/h39jH9o3wnrtjrOj+DNR07VLKUTW91b39qrxOOhB83/6xFexXxOGrUZU1VjqrfEjz8Pga1GrGo6ctHfZn7OAD9adXxP8As4an+1nJ8V9DtvidaSx+CwsovJJItPzkRN5eWi+f7+3p+PFfbFfmeIofV5cnOpead0fo9Ct7ePNyuProIazPEelRa54f1PTpRuivLaW3cequhU/zrTNNNc6fK0zaS5lZn4x/sj/tQX37K/xF1Gz1SKW/8LX0v2fVbSLmSJ0YqJoh3ZeQR/EOOoGP168B/EHw78TvDtrr3hfV7bWdLuACtxbPkA91YdVYd1OCPSvgL45/8EvfEes+KNb8QeCfEun3iahdzXg0vUka3aIyOX2LIu4MBnAyF6V4Zov7Pv7TP7PesvqHh3QPEOmzj782hyrcxSgf3kjLBh7MtfYYmjg8ySq0qqjO2t+v36/NXPlqFXFYD93UpuUfLX8tD9kz1r5c/wCCkOq6NZfss69bao0X269urSLTY3I3mcToxKfSNZM+2fWvl60/bE/ax0u1+xXXgi7u7kDb9pn8KziQn1wgVSfoK828S/B/9pn9qbxNDqHiPw7rd5KuVifVYlsLW2U9QiPtVR0ztBJ461y4bLHQrRq16kUk76SOnEZgq1KVOlCTb022Pl7HNfrJ/wAExPhDqHgH4O6n4n1SB7W58U3KT28TjB+yRKRE5B/vF5GHsVPeuY/Z4/4JiaT4Rv7TXfiZfQeIr6FhJHolmD9jVh081jgy/wC7gL67hX3bBFHbwpFEixxRgKiKMBQBgAD0rXN80p14ewoO66v0M8sy6dGftquj6IkHWnU3uKdXyZ9MFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAhqG5uYbK3lnuJUhhjUu8khwqqBkknsKmNcZ8Zxj4R+M/+wPd/+iWrajT9tVjTbtdpfeznxFX2FGdVK/Km/uRpD4geGAf+Rh0z/wAC0/xpf+FheGP+hh0z/wACk/xr8s+lGa/Vf9RYf9BD/wDAV/mfiv8AxEet0wy/8Cf+R+pn/CwvDH/Qw6Z/4FJ/jR/wsLwx/wBDDpn/AIFJ/jX5Z5oz7mj/AFFh/wBBD/8AAf8Agh/xEet/0DL/AMC/4B+pn/CwvDH/AEMOmf8AgUn+NH/CwvDH/Qw6Z/4FJ/jX5Z59zRn3NH+osP8AoIf/AID/AMEP+Ij1v+gZf+Bf8A/Uz/hYXhj/AKGHTP8AwKT/ABo/4WF4Y/6GHTP/AAKT/Gvyzz7mj8aX+osP+gh/+A/8EP8AiI9b/oGX/gX/AAD9TP8AhYXhj/oYdM/8Ck/xpD8QfDH/AEMOmf8AgUn+NflqFZugJ+lb+jfDzxR4h2nTfD+p3qN0eK1cr/31jFZ1OCsPRXNUxXKvNJL8ZG1LxBxVeXLTwnM/KTf5RP0rHxC8Mf8AQwaZ/wCBSf40H4heGM/8jBpn/gUn+NfCWi/so/ErWQrf2KljG38d3dRpj8ASf0rt9H/Ya8UXJB1LXdOsl7+QrzEf+givFrZJlFB2nj18lf8AJs96hxFn2JXuZa/m2vzSPrX/AIWD4ZP/ADMGmf8AgWn+NL/wsHwwB/yMOmf+Baf418+6Z+wno0QU6j4ovrk91trdIh+ZLV1ulfsbfD2wINxDf6iR/wA/F0V/9A2149XDZPDSOJnL0h/nJHvUcZn9T48JCPrU/wAos9V/4WD4Y6/8JDpn/gUn+NKPiF4Z/wChh0z/AMC0/wAa5XT/ANnL4b6Xt8rwnZSEd5y8uf8AvpjXS2Hw08J6YQbTw3pdsw6GO1QH+VeTUWDT/dSk/VJfqz2qUsxf8WMF6OT/ADii9beMNCvZES31mxndiFVY7hGJJ6AYNa9QW1jb2YAggjiA7IoH8qsVxyt9k9OHNb3woooqSwooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACuM+M/8AySPxn/2B7v8A9EtXZ1xnxn/5JH4z/wCwPd/+iWrrwf8AvNP/ABL8zhx/+6Vf8L/I/MU9aSlPWrukaJqHiC8S00yxuL+6f7sNtGZGPvgA8e9f1DKUYJyk7JH8dRi5yUYq7KNFe/eCP2M/GfiMRTazLb+HLR+SJSJp8f7inA/FgfavevBv7HvgTw2Ul1GGfxFcjB3XrlYwfZEwMezZr5HG8VZZg7xU+d9oq/46L8WfbYDg3N8daTp+zi+s3b8N/wAD4S07Sr7WLlbews5764b7sVtG0jH6BQa9P8L/ALLXxF8UBHXRRpkB/wCWupTLFj6ry/8A47X3/onhzSvDVqLXSdOtdNtx/wAsrWJY1/IVqHpXxeK44xM9MNSUfW7f6L8z7/B+HeFhZ4us5eSSS+93f5HyJ4b/AGE5GCvr/iZYz/FBp9vu/J2P/sten+Hf2RPh1oYVrjT7jWJF/jvrhv8A0FNoP4iva8kjijGfrXyuI4gzTE/HXa9Pd/Kx9pheF8mwmsMPFv8Ave9/6Vc5zQfhx4W8M7TpXh/TrBl/jgtlVvzxmukAxRjFLXgynKo+abu/M+lp0oUY8lOKS7JWQUUUVJqFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAIehrlvidpd1r3w38UabYQm4vbvTLiCCJSAXdo2VRk8ckiupPSquoahBpdlcXl3KlvaW8bSyzOcKiKMkn2AFa0pSp1IzirtNGFeEalKUJuyaaZ8rfDP9ieJBFe+Nr8u/DHTLBsL9HlHJ+i4/3jX0t4V8FaH4JsBaaFpdtplv3W3jClvdj1J9zXncv7Vvw0ikZRr7Pg4ytpNg/jsrpNF+Nng7XfCuo+JLbVgNG05xHc3U0ToEYhcDBGSfmXgeor6LMqmc418+NhOzei5Wo67WVrX/E+TyijkGXL2eBnByS1fMnLTdt3v+iO77e9Hr3rx/8A4aw+GYPGuv8AX7JN/wDE11Fl8afBuoeDrnxTDrcJ0W2fypp2VgUk4whUjdk5GBjnNeRUy3G0UnUoyV9NYvd7LY92lm2X1m1TxEHZXdpJ2S67ncUobP1rx8/tYfDTr/bz59fsk2P/AEGtW4/aJ8A2/h2DXTrgfTppzaiRIJCyyhdxVl25BxzyKqWV46DXNQnrp8L/AA0IjnOWzTccTB21+KO33npZ9M0mMj6V5Af2sfhnjjXX/wDASb/4mtHX/wBozwH4ZktI7/V3he7tY72IC2lbdFIMq3C8ZHam8rx6kouhO7291/5As5y1xcliYWW75l/menDml+nWvKtH/ab+HmvarZ6bZ608t3dyrBEn2WUbnYgAZK+pql8Tf2s/hj8H/FL+HfFOvyadqyQpOYFs5pcI2dp3KpHY96xngMXTmqc6UlJ7Jp3+6x0UsxwdaDqUq0ZJaNqSf36nsRJHWjnHFeD+Ff23/g34x1+x0XTvFy/b72VYYFuLSaFXkY4VdzIACSQOTXpng/4oeHPHeu+JdH0a+a61Dw7dCz1KIwunkynPy5IAb7p5GelY1MPXpfxINeqZ0wxFGp8E0/RpnWUVyfjT4oeHfh/q3hvTNcvWtLzxFejT9NjETv50xIAXKg7fvDk4FUvAvxp8IfEnxL4k0DQNVF5q3h64NtqVs0To0Th2Q43ABgGRhlcjp6ioVKpyc/K7d+n3le1hzcnMr9r6ncgZ70Z9RXDfEv4y+EfhG2jL4p1Yac+sXP2SyjETyNLJx2UHAG5ck8ciuH8c/tn/AAl+HXirUfDeveJJLLV9PcR3EAsZn2MVDAblQg8EVdPD1qvwQb9E2TPEUaek5perR7ieSKdXivw8/bC+E3xQ8UWvh3w/4pSfV7okW9vPazQ+aQCSql0AzgHjOTXtVTUpVKMuWrFxfnoXTq06y5qck15BRRRWRqFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAh6Gue8e+G/+Eu8Fa5onni2+32ctuJiMhCykAkeldCehrC8Zy6TD4R1pteukstEFnL9tuZJNixw7CHYt2wM81pSk4VIyi7NNdL9exhXgqlKcJK6aa7fj0PDfDXg/4leEtBsdIttN8C3cFnEIkuJmcPIB/E3HU9zjrXFfEv4iXfi74JeNdI1DSbHTNT0TVra2uTpjZt5T5hGV49UP6V0Pgr4W/Aj4h6q2m+HtQvNSvUhM5iWa5TCAgFssAMZYd+9eia74C+F3wk+Gmo6frUEOm+GL6aNLqS4eWRpZWYCPkZbOQMY6H8a+wli8HCqpSjKVTmT+Dle+rtzu9+isfn6yzHzpOnGUYU+Vr4+deS/hxt63+87yw0fw79it/Ls9O8sxrtxGmMY4rx79p610a1+FMUelRWkVq2v25uVtAoQv82/djjPTOaoeCPgd8F/iPDdS+G57zUYrRlSUrcXEewkHaPnAzwD09K6LxXofwe+EnhGPwb4hki07T9Yd7lYJzNLLO8ewNIGUFgV3Jzx1HvXDRlhcNiY1Kc6kmndpwS9ftvX5fM9WtSxmKwk6NSnTgnGykpt69PsLR9dfkeo22j+HxbRYs9P27RjEaV4/+z7pmnXfjP4qwC2t5bKPXm8mPywY15f7vGPbiqfgv4AfB34iaO2p+HLi41SxSVoHkivZhskXGUYMQVIBBwRnBFenfDvw94N+Ht5feD/Dnl22oQol/dWrO7TMr5VZSW+8CUI4OBjtWU6mHoUK1GlOcpTtvFRtZ3/mZrSw+LxGJoVa9OEIQvrGTle6tb4Yr8Tz74QaNp8/xu+LMMtjbvFHcWvlo0akJ8jdBjivXfE+h6dLoGou9jbu8dnIELRKSoCHAHHasn4faT4VutU1/wAVeGrj7ZJq9yYry5SRmjeWFmjYLnjhgwyODg1v/wBsaXreoatoCXSS31rCn2y2XO6NJQ2wn/eCtjHpXFicT7XEKor2Sj+CSZ3YPAuhg5UZ2vJy221bt0PK/wBlTSbKf4K6BcyWcD3AknImMYLZEz45rwX4leIda8Nft1a/c6F4Ab4i3T+FbdG0xZo4vLTepMuZARwQB/wKvqCXWvAv7O3hfSdHvNUTRdPkkkWziuGeWSRs732gAscbueOMj1FUfAGj/D7xx4/1H4o+GLttS1qa0GjXNykkioqLtfYY2AwfunOOhroeJXt62JcG4yva97avq0/yZNHCOnhqOF5kpxte1unZW/Q+bviboPxL/aAl8K6DF8DV8BRWmt22oT63NfWzeVFGTuGEAPQ5wM5wOK7v9lC8t7X44/tFxTTxRSHxKjbXcKSP33OK918b/GPwd8ONRtbDxFrcWmXlzEZ4YGikkZ4wdpb5FPGeK8v8UfsofBv4/an/AMJ3Lp1xNcasoke9sbqa2Fxj5dzJxzx1wM4oWJU6Lp1oOEGtGk3re/2nr95s8O4VVOlLmmt02l0t0Wn3HM/tdXttc/F39neOGeOWQeMIm2I4JwHiycCvn3wFe3nwe+OXi/4uxzSf8I+vxA1Lw14ijH3Y7WaUNHMfZZDk+4Ud6+pfBf7JXwZ+DXj7w9q1nYTL4immePSf7QvZZ/3qxs7bFJxuCK5yemPWu7j/AGefBS+FvGvh5tPlm0vxfezahqsUs7MXnlILOh/gwQCMdCBWsMbQoU/ZRTcWraq11fXq/wAzKeErVqntZWTve172dtNbI+If2ldSufjZ4/ufiHFcM3hDwx4m0/wrohQ5juZjLvuphjqMqoBHUFfSuy0TxV4i8L/tW/HQ6D8L2+JRnurATKtxDF9jxC2D+8Bzuyen9yvYptF+AtroeifBo6gYE0fVY57XS4zcCb7WspwWk2fN874JJxyOcV6xpnw+8JfCvXvHHj9PMsLjWY0vNZu55meMJbxt8wX+EBSxOK0njYRpqn7N2tZJpq6uuzT+4zhg5yn7TnV73bWtnbzTR81z+F/iH8aPjZ8LtVufg8nw40vwtqTahe6hLeQOZU+UhAIwCTlMY5+92ANfatebeGv2hfh54u1yx0jS/E9vc6hetstoWilj85gpbCl0AJwpOM84Nek14+JqTnyxnDlS2Wv63Z6+FpwgpSjPmb3en6WQUUUVxHaFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAh6Gue8f+HF8XeCNd0V7O11AX9lLbfZb2R44JSykBXZPmVc9SvI6jmuhPSm4zTT5WmiZJSTT6nhvwo+Fnj/AML+OrfU9a1iCDQ47KaGTTYNcv8AU/tMjMhjY/auI9gVuV5O7mup+Pvw71b4meCLXTNEnt7e/ttUtNQVrq5ltlYQyhyoliBdCcYDLyK9JzilrZ15+0VTqjBUIKm6fRnm/wAGfCHiXwhY6nF4ja3Z5pEeA2+s32pcAENlrrlO3C8HnNVviP8ACXU/HXxD8Pa7ZeI7zw5BpmmX1k8+mOi3LPO9uyY3o6lB5LZBwc7e2a9R6A0nJFSqs1NzW7KdGLgoPZHnvwS+HmpfDjwxfWmt3yaxrd5fy3l5qqyMzXzkKiyspAEbFEQFFyBjgms340/CvXPGc+ma14P1iDw74ptY5tPe/nQsr2M64lXC8l1YJJH2DpzwTXqvTtzSDrQq01U9pfUHRg4ezexj+EPC2n+CPDOl6DpUH2fTtOt0toU77VGMk9yepPckmsTw/wCCbrSfif4u8SyzQvaaxbWMEMSE+YhgEoYtxjB8wYxnoa7SjjNRzPXzL5Iu3keZ/FLwV4p1Xxd4T8T+En0h9Q0VLuF7XWXljilSdYwSGjViGUxjqOcnkd+o8Ef8JU+nTN4ui0eLUDN+6TRXleIR4GNzSAEtnd2Axj610hH60dRim5uSUX0EqaUnJdTw34z/AAf8WeMPiNpXiXw7cWSRW+lSadLDPrF7pzktMsm4PajLD5fusce3Fep+BdM1DRfCOlWWrGM6hBDsmMV3NdKTk9JZvnfty3Nb2OacelVOrKcVB7ImNKMJOa6nmnxd8F+J/EGseC9a8KHSTqHh+/mumh1iSWOKVZLaWEgGNWOR5uenaur8GP4mk0gnxXDpUGqeYQF0eWWSDZgY5kVWz14xjpW/2pMgDFS5txUX0KUFGTlfc4ybwXdyfGO18XCaEWMWgzaUYST5vmPcRShumNuEI65yRWh8S/DNx40+HPirw/aSxw3WraVdWEUsxOxHlhZFLYBOAWGcCuk6UnXt+NHtG2n2HyJJrueHWnw/+JfiDU/Att4l/wCEVstG8N6hDftJpc9zNcTGKCSJFAeNVAPmZJzxjvXulN44p1VOpKpuTTpKnswooorI2CiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKAP/Z" alt="Scott Pump Service Ltd" />
+    </div>
+    <div class="header-left">
+      <div class="doc-label">Safe Work Procedure</div>
+      <h1>Task Hazard Identification <span>&amp; Controls</span></h1>
+    </div>
+    <div class="header-meta">
+      <div class="meta-cell"><label>SWP Number</label><input type="text" placeholder="SWP-001" /></div>
+      <div class="meta-cell"><label>Department</label><input type="text" placeholder="e.g. Service" /></div>
+      <div class="meta-cell"><label>Date Issued</label><input type="date" /></div>
+      <div class="meta-cell"><label>Revision</label><input type="text" placeholder="Rev. 0" /></div>
+      <div class="meta-cell"><label>Prepared By</label><input type="text" placeholder="Name" /></div>
+      <div class="meta-cell"><label>Next Review Date</label><input type="date" /></div>
+    </div>
+  </div>
+
+  <!-- Document Status -->
+  <div class="status-row">
+    <span style="font-weight:600;color:var(--navy);">Document Status:</span>
+    <select class="status-select" onchange="updateStatus(this)">
+      <option value="draft">Draft</option>
+      <option value="active" selected>Active</option>
+      <option value="review">Under Review</option>
+      <option value="archived">Archived</option>
+    </select>
+    <span id="status-badge" class="status-badge active">&#9679; Active</span>
+    <span style="margin-left:auto;font-size:10px;color:var(--gray-400);">This document must be reviewed and re-approved after any incident, equipment change, or at the scheduled review date.</span>
+  </div>
+
+  <!-- Section 1: Scope & Applicability -->
+  <div class="section">
+    <div class="section-header">
+      <div class="section-num">1</div>
+      <span class="section-title">Scope &amp; Applicability</span>
+      <span class="section-hint">Define what this SWP covers and who it applies to</span>
+    </div>
+    <div class="section-body">
+      <div class="field-row cols-2">
+        <div class="field">
+          <label>Task / Equipment Name</label>
+          <input type="text" placeholder="e.g. Pneumatic Stapler Operation" />
+        </div>
+        <div class="field">
+          <label>Applicable Location(s)</label>
+          <input type="text" placeholder="e.g. Service Department — all shop locations" />
+        </div>
+      </div>
+      <div class="field-row cols-2">
+        <div class="field">
+          <label>Applicable Positions / Roles</label>
+          <input type="text" placeholder="e.g. Technicians, Apprentices, Service Staff" />
+        </div>
+        <div class="field">
+          <label>Equipment / Model (if specific)</label>
+          <input type="text" placeholder="e.g. Make, model, asset tag — or 'all pneumatic staplers'" />
+        </div>
+      </div>
+      <div class="field-row">
+        <div class="field">
+          <label>Task / Purpose Description</label>
+          <textarea placeholder="Describe the specific task or activity this SWP governs. Be precise — this document applies to this task only. If multiple variations exist, create separate SWPs."></textarea>
+        </div>
+      </div>
+      <div class="field-row cols-2">
+        <div class="field">
+          <label>Equipment &amp; Tools Involved</label>
+          <textarea placeholder="List all equipment, tools, and machinery covered by this procedure..." style="min-height:56px;"></textarea>
+        </div>
+        <div class="field">
+          <label>Materials / Chemicals / Substances</label>
+          <textarea placeholder="List any materials, chemicals, or substances involved. Reference SDS numbers where applicable..." style="min-height:56px;"></textarea>
+        </div>
+      </div>
+      <div class="field-row">
+        <div class="field">
+          <label>Reference Documents &amp; Regulations</label>
+          <input type="text" placeholder="e.g. SDS #, OHS Act s.XX, manufacturer manual rev., related SWPs, industry standards..." />
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Section 2: Required PPE -->
+  <div class="section">
+    <div class="section-header">
+      <div class="section-num">2</div>
+      <span class="section-title">Required Personal Protective Equipment (PPE)</span>
+      <span class="section-hint">Select all PPE mandatory for this task</span>
+    </div>
+    <div class="section-body">
+      <div class="ppe-grid" id="ppe-grid"></div>
+      <div class="field-row" style="margin-top:12px;">
+        <div class="field">
+          <label>Additional PPE &amp; Special Requirements</label>
+          <input type="text" id="ppe-other" placeholder="Specify any PPE not listed above, fit requirements, inspection criteria, or task-specific PPE notes..." />
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Section 3: Task Steps & Hazard Assessment -->
+  <div class="section">
+    <div class="section-header">
+      <div class="section-num">3</div>
+      <span class="section-title">Task Steps &amp; Hazard Assessment</span>
+      <span class="section-hint">Break the task into sequential steps — one row per step</span>
+    </div>
+    <div class="section-body">
+      <div class="hazard-table-wrap">
+        <table class="hazard-table" id="hazard-table">
+          <colgroup>
+            <col style="width:4%">
+            <col style="width:18%">
+            <col style="width:20%">
+            <col style="width:8%">
+            <col style="width:26%">
+            <col style="width:8%">
+            <col style="width:10%">
+            <col style="width:6%">
+          </colgroup>
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Task Step</th>
+              <th>Hazard / Risk Identified</th>
+              <th>Inherent Risk</th>
+              <th>Required Controls &amp; Safe Practices</th>
+              <th>Residual Risk</th>
+              <th>Legislation / Reference</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody id="hazard-body"></tbody>
+        </table>
+      </div>
+      <button class="add-row-btn" onclick="addHazardRow()">+ Add Step</button>
+    </div>
+  </div>
+
+  <!-- Section 4: Emergency Response -->
+  <div class="section">
+    <div class="section-header">
+      <div class="section-num">4</div>
+      <span class="section-title">Emergency Response Guidelines</span>
+      <span class="section-hint">Task-specific response procedures — not site logistics</span>
+    </div>
+    <div class="section-body">
+      <div class="info-box">These are the standing emergency procedures specific to this task. Site-specific details (muster points, first aid station locations, emergency contacts) are to be confirmed at the pre-job briefing and recorded in the Job Hazard Assessment (JHA) for each work event.</div>
+      <div class="field-row cols-2">
+        <div class="field">
+          <label>Injury / First Aid Response</label>
+          <textarea placeholder="Describe the immediate response steps if a worker is injured during this task (e.g. puncture wound, pinch injury, struck by...)"></textarea>
+        </div>
+        <div class="field">
+          <label>Equipment Failure / Malfunction Response</label>
+          <textarea placeholder="Describe what to do if the equipment malfunctions, fails, or behaves unexpectedly during the task..."></textarea>
+        </div>
+      </div>
+      <div class="field-row cols-2">
+        <div class="field">
+          <label>Spill / Release Response (if applicable)</label>
+          <textarea placeholder="If chemicals or substances are involved, describe the spill or release response procedure..." style="min-height:56px;"></textarea>
+        </div>
+        <div class="field">
+          <label>Incident Reporting Requirement</label>
+          <textarea placeholder="Describe the reporting obligation following any incident, near miss, or unsafe condition related to this task..." style="min-height:56px;"></textarea>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Section 5: Required Training & Competency -->
+  <div class="section">
+    <div class="section-header">
+      <div class="section-num">5</div>
+      <span class="section-title">Required Training &amp; Competency</span>
+      <span class="section-hint">Prerequisites before performing this task</span>
+    </div>
+    <div class="section-body">
+      <div class="training-grid" id="training-grid"></div>
+      <div class="field-row" style="margin-top:12px;">
+        <div class="field">
+          <label>Other Required Certifications / Training</label>
+          <input type="text" placeholder="List any additional certifications, equipment-specific training, or competency requirements..." />
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Section 6: Document Approval -->
+  <div class="section">
+    <div class="section-header">
+      <div class="section-num">6</div>
+      <span class="section-title">Document Approval</span>
+      <span class="section-hint">Required before this SWP is considered active</span>
+    </div>
+    <div class="section-body">
+      <div class="sig-grid">
+        <div class="sig-block">
+          <div class="sig-block-header">Authored By</div>
+          <div class="sig-block-body">
+            <div class="field"><label>Name</label><input type="text" placeholder="Full name" /></div>
+            <div class="field"><label>Title</label><input type="text" placeholder="Job title" /></div>
+            <div class="field"><label>Signature</label><input type="text" placeholder="Signature" /></div>
+            <div class="field"><label>Date</label><input type="date" /></div>
+          </div>
+        </div>
+        <div class="sig-block">
+          <div class="sig-block-header">Technical Review</div>
+          <div class="sig-block-body">
+            <div class="field"><label>Name</label><input type="text" placeholder="Full name" /></div>
+            <div class="field"><label>Title</label><input type="text" placeholder="Job title" /></div>
+            <div class="field"><label>Signature</label><input type="text" placeholder="Signature" /></div>
+            <div class="field"><label>Date</label><input type="date" /></div>
+          </div>
+        </div>
+        <div class="sig-block">
+          <div class="sig-block-header">HSE / Management Approval</div>
+          <div class="sig-block-body">
+            <div class="field"><label>Name</label><input type="text" placeholder="Full name" /></div>
+            <div class="field"><label>Title</label><input type="text" placeholder="Job title" /></div>
+            <div class="field"><label>Signature</label><input type="text" placeholder="Signature" /></div>
+            <div class="field"><label>Date</label><input type="date" /></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Section 7: Revision History -->
+  <div class="section">
+    <div class="section-header">
+      <div class="section-num">7</div>
+      <span class="section-title">Revision History</span>
+    </div>
+    <div class="section-body">
+      <div class="hazard-table-wrap">
+        <table class="rev-table" id="rev-table">
+          <colgroup>
+            <col style="width:10%">
+            <col style="width:14%">
+            <col style="width:46%">
+            <col style="width:18%">
+            <col style="width:12%">
+          </colgroup>
+          <thead>
+            <tr>
+              <th>Rev.</th>
+              <th>Date</th>
+              <th>Description of Change</th>
+              <th>Approved By</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody id="rev-body">
+            <tr>
+              <td><input type="text" value="Rev. 0" /></td>
+              <td><input type="date" /></td>
+              <td><input type="text" placeholder="Initial issue" /></td>
+              <td><input type="text" placeholder="Name" /></td>
+              <td style="text-align:center;padding:4px;">DELCELL</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <button class="add-row-btn" onclick="addRevRow()">+ Add Revision</button>
+    </div>
+  </div>
+
+  <!-- Section 8: Worker Training Register -->
+  <div class="section">
+    <div class="section-header">
+      <div class="section-num">8</div>
+      <span class="section-title">Worker Training Register</span>
+      <span class="section-hint">Record of all personnel trained on this SWP</span>
+    </div>
+    <div class="section-body">
+      <div class="info-box">By signing below, each worker confirms they have been trained on, read, and understood this Safe Work Procedure, and agree to follow it when performing this task. This register is maintained with the SWP — it is not a daily briefing sign-off.</div>
+      <div class="hazard-table-wrap">
+        <table class="hazard-table" id="ack-table">
+          <colgroup>
+            <col style="width:24%">
+            <col style="width:18%">
+            <col style="width:18%">
+            <col style="width:20%">
+            <col style="width:12%">
+            <col style="width:8%">
+          </colgroup>
+          <thead>
+            <tr>
+              <th>Worker Name (Print)</th>
+              <th>Signature</th>
+              <th>Position / Trade</th>
+              <th>Trained By</th>
+              <th>Date Trained</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody id="ack-body">
+            <tr>
+              <td><input type="text" placeholder="Full name" /></td>
+              <td><input type="text" placeholder="Signature" /></td>
+              <td><input type="text" placeholder="e.g. Journeyman" /></td>
+              <td><input type="text" placeholder="Trainer name" /></td>
+              <td><input type="date" /></td>
+              <td style="text-align:center;padding:4px;">DELCELL</td>
+            </tr>
+            <tr>
+              <td><input type="text" placeholder="Full name" /></td>
+              <td><input type="text" placeholder="Signature" /></td>
+              <td><input type="text" placeholder="e.g. Apprentice" /></td>
+              <td><input type="text" placeholder="Trainer name" /></td>
+              <td><input type="date" /></td>
+              <td style="text-align:center;padding:4px;">DELCELL</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <button class="add-row-btn" onclick="addAckRow()">+ Add Worker</button>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <div class="doc-footer">
+    <span>SCOTT PUMP SERVICE LTD — SAFE WORK PROCEDURE</span>
+    <span>This document governs this task only — use a JHA for each daily work event</span>
+  </div>
+
+</div>
+<script>
+// ── Live task risk indicator ──
+const RISK_SCORES = { Low: 1, Medium: 2, High: 3, Critical: 4 };
+const RISK_LABELS = { 1: 'Low', 2: 'Medium', 3: 'High', 4: 'Critical' };
+const RISK_STYLES = {
+  Low:      { bg: '#EAF5E9', color: '#2A6B28' },
+  Medium:   { bg: '#FEF8E0', color: '#7A6010' },
+  High:     { bg: '#FEECE8', color: '#8B3A1C' },
+  Critical: { bg: '#FCE8E8', color: '#7A1C1C' },
+};
+
+function updateRiskIndicator() {
+  const selects = document.querySelectorAll('#hazard-body select');
+  if (!selects.length) {
+    document.getElementById('risk-pill').style.cssText = 'padding:3px 14px;border-radius:10px;font-size:11px;font-weight:600;background:#EDF2F7;color:var(--gray-400);';
+    document.getElementById('risk-pill').textContent = '— No steps yet';
+    document.getElementById('risk-breakdown').textContent = '';
+    return;
+  }
+
+  // Collect inherent (odd-indexed selects = col 3) and residual (even-indexed = col 5)
+  // Each row has 2 selects: [0]=inherent, [1]=residual
+  const counts = { Low: 0, Medium: 0, High: 0, Critical: 0 };
+  let worstInherent = 0;
+  let totalResidual = 0;
+  let rowCount = 0;
+
+  for (let i = 0; i < selects.length; i += 2) {
+    const inherent = selects[i].value;
+    const residual = selects[i + 1] ? selects[i + 1].value : inherent;
+    counts[residual]++;
+    worstInherent = Math.max(worstInherent, RISK_SCORES[inherent] || 1);
+    totalResidual += RISK_SCORES[residual] || 1;
+    rowCount++;
+  }
+
+  // Overall = highest residual risk across all steps (worst-case governs)
+  const worstResidual = Math.max(...Object.entries(counts).map(([k, v]) => v > 0 ? RISK_SCORES[k] : 0));
+  const overallLabel = RISK_LABELS[worstResidual] || 'Low';
+  const style = RISK_STYLES[overallLabel];
+
+  const pill = document.getElementById('risk-pill');
+  pill.textContent = overallLabel;
+  pill.style.cssText = `padding:3px 14px;border-radius:10px;font-size:11px;font-weight:600;background:${style.bg};color:${style.color};`;
+
+  // Breakdown: show residual counts per level (only levels that have steps)
+  const parts = ['Low','Medium','High','Critical']
+    .filter(l => counts[l] > 0)
+    .map(l => `${counts[l]} ${l}`);
+  const avgScore = (totalResidual / rowCount).toFixed(1);
+  const breakdown = document.getElementById('risk-breakdown');
+  breakdown.textContent = `(${rowCount} step${rowCount !== 1 ? 's' : ''}: ${parts.join(', ')} — avg ${avgScore})`;
+  breakdown.style.color = 'rgba(255,255,255,0.65)';
+  breakdown.style.opacity = '1';
+}
+
+// Hook into existing updateRiskCell so indicator refreshes on every change
+const _origUpdateRiskCell = updateRiskCell;
+updateRiskCell = function(sel) {
+  _origUpdateRiskCell(sel);
+  updateRiskIndicator();
+};
+
+// ── Status badge ──
+function updateStatus(sel) {
+  const labels = {draft:'Draft',active:'Active',review:'Under Review',archived:'Archived'};
+  const icons  = {draft:'&#9679;',active:'&#9679;',review:'&#9650;',archived:'&#9632;'};
+  const badge = document.getElementById('status-badge');
+  badge.className = 'status-badge ' + sel.value;
+  badge.innerHTML = icons[sel.value] + ' ' + labels[sel.value];
+}
+
+// ── Delete confirmation ──
+function makeDelCell() {
+  return `<div class="del-btn-wrap">
+    <button class="del-btn" title="Delete row" onclick="showDelConfirm(this)">&#128465;</button>
+    <div class="del-confirm">
+      <span>Delete this row?</span>
+      <div class="del-confirm-btns">
+        <button class="del-yes" onclick="confirmDelete(this)">Yes</button>
+        <button class="del-no" onclick="cancelDelete(this)">No</button>
+      </div>
+    </div>
+  </div>`;
+}
+function showDelConfirm(btn) {
+  const wrap = btn.closest('.del-btn-wrap');
+  btn.style.display = 'none';
+  wrap.querySelector('.del-confirm').style.display = 'flex';
+}
+function cancelDelete(btn) {
+  const wrap = btn.closest('.del-btn-wrap');
+  wrap.querySelector('.del-btn').style.display = 'flex';
+  wrap.querySelector('.del-confirm').style.display = 'none';
+}
+function confirmDelete(btn) {
+  const row = btn.closest('tr');
+  if (row.closest('tbody').rows.length > 1) row.remove();
+  else cancelDelete(btn);
+}
+document.querySelectorAll('td').forEach(td => {
+  if (td.textContent.trim() === 'DELCELL') td.innerHTML = makeDelCell();
+});
+
+// ── PPE pictograms ──
+const PPE_ITEMS = [
+  { label: 'Hard Hat', svg: '<svg viewBox="0 0 36 36"><path fill="#4A6080" d="M18 4C11 4 6 9.5 6 15v2h3v3h18v-3h3v-2C30 9.5 25 4 18 4z"/><rect fill="#4A6080" x="5" y="17" width="26" height="3" rx="1"/></svg>' },
+  { label: 'Safety Glasses', svg: '<svg viewBox="0 0 36 36"><rect fill="#4A6080" x="3" y="15" width="7" height="7" rx="2"/><rect fill="#4A6080" x="13" y="15" width="10" height="7" rx="2"/><rect fill="#4A6080" x="26" y="15" width="7" height="7" rx="2"/><rect fill="#4A6080" x="10" y="17" width="3" height="3"/><rect fill="#4A6080" x="23" y="17" width="3" height="3"/><rect fill="#4A6080" x="2" y="18" width="1" height="3"/><rect fill="#4A6080" x="33" y="18" width="1" height="3"/></svg>' },
+  { label: 'Face Shield', svg: '<svg viewBox="0 0 36 36"><ellipse fill="#4A6080" cx="18" cy="8" rx="10" ry="4"/><rect fill="#4A6080" x="8" y="8" width="2" height="3"/><rect fill="#4A6080" x="26" y="8" width="2" height="3"/><rect fill="#4A6080" x="10" y="11" width="16" height="18" rx="3" opacity="0.5"/><rect fill="#4A6080" x="10" y="11" width="16" height="18" rx="3" fill="none" stroke="#4A6080" stroke-width="1.5"/></svg>' },
+  { label: 'Hearing Protection', svg: '<svg viewBox="0 0 36 36"><ellipse fill="#4A6080" cx="9" cy="18" rx="5" ry="8"/><ellipse fill="#4A6080" cx="27" cy="18" rx="5" ry="8"/><path fill="none" stroke="#4A6080" stroke-width="2.5" d="M9 10 Q18 4 27 10"/></svg>' },
+  { label: 'Dust Mask (N95)', svg: '<svg viewBox="0 0 36 36"><path fill="#4A6080" d="M6 14 Q18 8 30 14 L30 24 Q18 30 6 24 Z"/><path fill="none" stroke="white" stroke-width="1" d="M10 18 Q18 16 26 18"/><path fill="none" stroke="white" stroke-width="1" d="M10 21 Q18 19 26 21"/></svg>' },
+  { label: 'Respirator', svg: '<svg viewBox="0 0 36 36"><path fill="#4A6080" d="M6 13 Q18 6 30 13 L32 25 Q18 32 4 25 Z"/><circle fill="white" cx="12" cy="22" r="3.5"/><circle fill="white" cx="24" cy="22" r="3.5"/><circle fill="#4A6080" cx="12" cy="22" r="2"/><circle fill="#4A6080" cx="24" cy="22" r="2"/></svg>' },
+  { label: 'Hi-Vis Vest', svg: '<svg viewBox="0 0 36 36"><path fill="#4A6080" d="M8 8 L18 12 L28 8 L32 28 H4 Z"/><rect fill="white" x="4" y="18" width="28" height="3"/><rect fill="white" x="4" y="23" width="28" height="3"/></svg>' },
+  { label: 'Safety Gloves', svg: '<svg viewBox="0 0 36 36"><path fill="#4A6080" d="M10 28 L10 16 Q10 13 13 13 Q16 13 16 16 L16 20 L17 14 Q17 12 19 12 Q21 12 21 14 L21 19 L22 15 Q22 13 24 13 Q26 13 26 15 L26 20 L27 17 Q27 15 29 16 L29 22 Q29 28 22 28 Z"/></svg>' },
+  { label: 'Chemical Gloves', svg: '<svg viewBox="0 0 36 36"><path fill="#4A6080" d="M9 28 L9 17 Q9 14 12 14 L13 14 L13 11 Q13 9 15 9 Q17 9 17 11 L17 19 L18 13 Q18 11 20 11 Q22 11 22 13 L22 19 L23 15 Q23 13 25 13 Q27 13 27 15 L27 22 Q27 28 20 28 Z"/><rect fill="white" x="9" y="24" width="18" height="2"/><rect fill="white" x="9" y="27" width="18" height="1"/></svg>' },
+  { label: 'Cut-Resistant Gloves', svg: '<svg viewBox="0 0 36 36"><path fill="#4A6080" d="M10 28 L10 16 Q10 13 13 13 Q16 13 16 16 L16 20 L17 14 Q17 12 19 12 Q21 12 21 14 L21 19 L22 15 Q22 13 24 13 Q26 13 26 15 L26 20 L27 17 Q27 15 29 16 L29 22 Q29 28 22 28 Z"/><path fill="none" stroke="white" stroke-width="1.5" d="M11 21 L25 21"/><path fill="none" stroke="white" stroke-width="1.5" d="M13 25 L25 25"/></svg>' },
+  { label: 'Safety Boots', svg: '<svg viewBox="0 0 36 36"><rect fill="#4A6080" x="6" y="8" width="10" height="16" rx="2"/><path fill="#4A6080" d="M6 22 L6 27 L30 27 L30 24 Q20 22 16 24 L16 22 Z"/><rect fill="#4A6080" x="6" y="27" width="24" height="3" rx="1"/></svg>' },
+  { label: 'Metatarsal Boots', svg: '<svg viewBox="0 0 36 36"><rect fill="#4A6080" x="6" y="8" width="10" height="16" rx="2"/><path fill="#4A6080" d="M6 22 L6 27 L30 27 L30 24 Q20 22 16 24 L16 22 Z"/><rect fill="#4A6080" x="6" y="27" width="24" height="3" rx="1"/><rect fill="white" x="7" y="22" width="8" height="4" rx="1" opacity="0.6"/></svg>' },
+  { label: 'Fall Protection', svg: '<svg viewBox="0 0 36 36"><circle fill="#4A6080" cx="18" cy="8" r="4"/><path fill="#4A6080" d="M13 12 Q13 20 10 28 L14 28 L18 20 L22 28 L26 28 Q23 20 23 12 Z"/><path fill="#4A6080" d="M11 16 L16 18 M25 16 L20 18"/><path fill="none" stroke="#4A6080" stroke-width="2" d="M8 28 Q18 24 28 28"/></svg>' },
+  { label: 'Safety Harness', svg: '<svg viewBox="0 0 36 36"><circle fill="#4A6080" cx="18" cy="7" r="3"/><path fill="#4A6080" d="M15 10 L10 16 L14 16 L12 28 L16 28 L18 20 L20 28 L24 28 L22 16 L26 16 L21 10 Z"/><path fill="#4A6080" d="M10 16 Q10 20 14 20 M26 16 Q26 20 22 20"/><circle fill="white" cx="18" cy="15" r="2.5"/></svg>' },
+  { label: 'Fire Retardant Clothing', svg: '<svg viewBox="0 0 36 36"><path fill="#4A6080" d="M12 6 L8 10 L8 28 L28 28 L28 10 L24 6 Z"/><path fill="#4A6080" d="M8 10 L4 12 L4 20 L8 20 M28 10 L32 12 L32 20 L28 20"/><path fill="white" d="M16 14 Q14 18 16 20 Q18 16 20 20 Q18 18 20 14 Q18 17 16 14Z"/></svg>' },
+  { label: 'Safety Goggles', svg: '<svg viewBox="0 0 36 36"><rect fill="#4A6080" x="4" y="13" width="28" height="12" rx="4"/><circle fill="white" cx="12" cy="19" r="4"/><circle fill="white" cx="24" cy="19" r="4"/><circle fill="#4A6080" cx="12" cy="19" r="2.5"/><circle fill="#4A6080" cx="24" cy="19" r="2.5"/></svg>' },
+  { label: 'Knee Pads', svg: '<svg viewBox="0 0 36 36"><path fill="#4A6080" d="M12 8 L8 14 L8 28 L28 28 L28 14 L24 8 Z" opacity="0.35"/><ellipse fill="#4A6080" cx="18" cy="20" rx="8" ry="9"/><ellipse fill="white" cx="18" cy="20" rx="5" ry="6" opacity="0.3"/></svg>' },
+  { label: 'Arc Flash PPE', svg: '<svg viewBox="0 0 36 36"><path fill="#4A6080" d="M10 4 L8 18 L14 16 L10 32 L28 14 L20 16 L26 4 Z"/></svg>' },
+  { label: 'Apron', svg: '<svg viewBox="0 0 36 36"><rect fill="#4A6080" x="10" y="4" width="16" height="4" rx="2"/><path fill="#4A6080" d="M10 8 L8 28 L28 28 L26 8 Z"/><rect fill="white" x="14" y="12" width="8" height="12" rx="2" opacity="0.3"/></svg>' },
+  { label: 'Lock-Out / Tag-Out', svg: '<svg viewBox="0 0 36 36"><rect fill="#4A6080" x="10" y="16" width="16" height="14" rx="2"/><path fill="none" stroke="#4A6080" stroke-width="3" stroke-linecap="round" d="M13 16 L13 11 Q13 6 18 6 Q23 6 23 11 L23 16"/><circle fill="white" cx="18" cy="22" r="2.5"/><rect fill="white" x="17" y="22" width="2" height="4" rx="1"/></svg>' },
+];
+
+const TRAINING_ITEMS = [
+  'WHMIS / GHS','First Aid / CPR','Fall Arrest / Work at Height',
+  'Confined Space Entry','Electrical Safety (CSA Z462)','Forklift / Elevated Work Platform',
+  'Hot Work Permit','Lock-Out / Tag-Out (LOTO)','MSDS / SDS Review',
+  'Fire Extinguisher Use','Asbestos / Silica Awareness','Equipment-Specific Training',
+  'Site Safety Orientation','OHS Regulation Awareness','Competency Assessment Completed'
+];
+
+const RISK_OPTIONS = ['Low','Medium','High','Critical'];
+
+function buildPPE() {
+  const grid = document.getElementById('ppe-grid');
+  grid.innerHTML = '';
+  PPE_ITEMS.forEach(item => {
+    const lbl = document.createElement('label');
+    lbl.className = 'ppe-item';
+    lbl.innerHTML = `<input type="checkbox" onchange="toggleChecked(this)"><div class="ppe-picto">${item.svg}</div><span class="ppe-label">${item.label}</span>`;
+    grid.appendChild(lbl);
+  });
+}
+
+function buildTraining() {
+  const grid = document.getElementById('training-grid');
+  grid.innerHTML = '';
+  TRAINING_ITEMS.forEach(item => {
+    const lbl = document.createElement('label');
+    lbl.className = 'training-item';
+    lbl.innerHTML = `<input type="checkbox" onchange="toggleChecked(this)"><span class="ti-label">${item}</span>`;
+    grid.appendChild(lbl);
+  });
+}
+
+function toggleChecked(cb) {
+  cb.closest('label').classList.toggle('checked', cb.checked);
+}
+
+function riskClass(val) {
+  return {Low:'risk-low',Medium:'risk-med',High:'risk-high',Critical:'risk-crit'}[val] || '';
+}
+
+function updateRiskCell(sel) {
+  sel.closest('td').className = riskClass(sel.value);
+}
+
+let hazardRowCount = 0;
+
+function addHazardRow(stepPH, hazardPH, initRisk, controlsPH, resRisk, refPH) {
+  stepPH     = stepPH     || 'e.g. Pre-task inspection — check equipment condition before use';
+  hazardPH   = hazardPH   || 'e.g. Equipment defect / failure — injury from unexpected movement or release';
+  initRisk   = initRisk   || 'Low';
+  controlsPH = controlsPH || 'e.g. Inspect before each use. Remove defective items from service and tag out. Do not operate damaged equipment.';
+  resRisk    = resRisk    || 'Low';
+  refPH      = refPH      || 'e.g. OHS s.12';
+  hazardRowCount++;
+  const tbody = document.getElementById('hazard-body');
+  const tr = document.createElement('tr');
+  tr.innerHTML = `
+    <td style="text-align:center;font-weight:500;color:var(--gray-400);font-size:11px;padding:8px;">${hazardRowCount}</td>
+    <td><textarea placeholder="${stepPH}"></textarea></td>
+    <td><textarea placeholder="${hazardPH}"></textarea></td>
+    <td class="${riskClass(initRisk)}"><select onchange="updateRiskCell(this)">${RISK_OPTIONS.map(r=>`<option value="${r}"${r===initRisk?' selected':''}>${r}</option>`).join('')}</select></td>
+    <td><textarea placeholder="${controlsPH}"></textarea></td>
+    <td class="${riskClass(resRisk)}"><select onchange="updateRiskCell(this)">${RISK_OPTIONS.map(r=>`<option value="${r}"${r===resRisk?' selected':''}>${r}</option>`).join('')}</select></td>
+    <td><input type="text" placeholder="${refPH}" /></td>
+    <td style="text-align:center;padding:4px;">${makeDelCell()}</td>
+  `;
+  tbody.appendChild(tr);
+  setTimeout(initAutoResize, 0);
+}
+
+function addRevRow() {
+  const tbody = document.getElementById('rev-body');
+  const rows = tbody.rows.length;
+  const tr = document.createElement('tr');
+  tr.innerHTML = `
+    <td><input type="text" placeholder="Rev. ${rows}" /></td>
+    <td><input type="date" /></td>
+    <td><input type="text" placeholder="Describe the change..." /></td>
+    <td><input type="text" placeholder="Name" /></td>
+    <td style="text-align:center;padding:4px;">${makeDelCell()}</td>
+  `;
+  tbody.appendChild(tr);
+}
+
+function addAckRow() {
+  const tbody = document.getElementById('ack-body');
+  const tr = document.createElement('tr');
+  tr.innerHTML = `
+    <td><input type="text" placeholder="Full name" /></td>
+    <td><input type="text" placeholder="Signature" /></td>
+    <td><input type="text" placeholder="Position / Trade" /></td>
+    <td><input type="text" placeholder="Trainer name" /></td>
+    <td><input type="date" /></td>
+    <td style="text-align:center;padding:4px;">${makeDelCell()}</td>
+  `;
+  tbody.appendChild(tr);
+}
+
+function autoResize(ta) {
+  ta.style.height = 'auto';
+  ta.style.height = ta.scrollHeight + 'px';
+}
+
+function initAutoResize() {
+  document.querySelectorAll('#hazard-body textarea').forEach(ta => {
+    autoResize(ta);
+    if (!ta.dataset.resizeInit) {
+      ta.addEventListener('input', () => autoResize(ta));
+      ta.dataset.resizeInit = '1';
+    }
+  });
+}
+
+// Seed 3 example rows — all ghost text, nothing pre-filled, no manual clearing needed
+addHazardRow(
+  'e.g. Pre-task inspection — inspect equipment condition before starting',
+  'e.g. Equipment defect or damage — unexpected failure, injury during use',
+  'Medium',
+  'e.g. Visually inspect equipment before each use. Remove defective items from service and attach a defect tag. Do not operate damaged equipment.',
+  'Low',
+  'e.g. OHS Reg. s.116'
+);
+addHazardRow(
+  'e.g. Perform task — [describe the specific operation or activity]',
+  'e.g. [Primary hazard for this task] — struck by, pinch point, exposure, etc.',
+  'High',
+  'e.g. [Specific controls for the primary hazard] — PPE required, safe positioning, two-person rule, isolation steps, etc.',
+  'Medium',
+  'e.g. Manufacturer manual s.4'
+);
+addHazardRow(
+  'e.g. Clean-up and reinstatement — return work area and equipment to normal state',
+  'e.g. Slips / trips from debris, improper storage of equipment or waste',
+  'Low',
+  'e.g. Return equipment to designated storage location. Clean work area of debris and spills. Dispose of waste per site procedure.',
+  'Low',
+  ''
+);
+buildPPE();
+buildTraining();
+initAutoResize();
+updateRiskIndicator();
+</script>
+</body>
+</html>
